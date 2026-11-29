@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Tok</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#19191f;display:flex;justify-content:space-between;align-items:center}
+h2{margin:0;color:#ff3155}
+button{border:0;border-radius:10px;padding:12px;background:#ff3155;color:white;font-weight:bold}
+select{padding:9px;border-radius:8px}
+main{max-width:500px;margin:auto;padding:15px}
+.upload{background:#202027;padding:20px;border-radius:15px;text-align:center;margin-bottom:20px}
+video{width:100%;max-height:550px;background:#000;border-radius:12px}
+.post{background:#202027;padding:12px;border-radius:15px;margin-bottom:20px}
+.actions{display:flex;gap:12px;margin-top:12px}
+.actions button{flex:1}
+footer{text-align:center;color:#aaa;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h2>❤️ Family Tok</h2>
+<select id="lang" onchange="changeLang()">
+<option value="ps">پښتو</option>
+<option value="en">English</option>
+<option value="de">Deutsch</option>
+</select>
+</header>
+
+<main>
+<div class="upload">
+<h3 id="uploadTitle">خپله ویډیو پورته کړه</h3>
+<input type="file" id="videoFile" accept="video/*">
+<p><button onclick="uploadVideo()" id="uploadBtn">ویډیو خپره کړه</button></p>
+</div>
+
+<div id="feed"></div>
+</main>
+
+<footer>
+Family Tok<br>
+Owner & Founder: Gulmohammad Alizai<br>
+© 2026 Family Tok
+</footer>
+
+<script>
+const translations={
+ps:{title:"خپله ویډیو پورته کړه",upload:"ویډیو خپره کړه",like:"لایک ❤️",empty:"تر اوسه ویډیو نشته"},
+en:{title:"Upload your video",upload:"Publish video",like:"Like ❤️",empty:"No videos yet"},
+de:{title:"Video hochladen",upload:"Video veröffentlichen",like:"Gefällt mir ❤️",empty:"Noch keine Videos"}
+};
+
+let videos=[];
+
+function changeLang(){
+let t=translations[document.getElementById("lang").value];
+document.getElementById("uploadTitle").textContent=t.title;
+document.getElementById("uploadBtn").textContent=t.upload;
+render();
+}
+
+function uploadVideo(){
+let file=document.getElementById("videoFile").files[0];
+if(!file){alert("لومړی ویډیو انتخاب کړه");return;}
+let url=URL.createObjectURL(file);
+videos.unshift({url:url,name:file.name,likes:0});
+document.getElementById("videoFile").value="";
+render();
+}
+
+function likeVideo(index){
+videos[index].likes++;
+render();
+}
+
+function render(){
+let t=translations[document.getElementById("lang").value];
+let feed=document.getElementById("feed");
+feed.innerHTML="";
+if(videos.length===0){
+feed.innerHTML="<p style='text-align:center;color:#aaa'>"+t.empty+"</p>";
+return;
+}
+videos.forEach((v,i)=>{
+let post=document.createElement("div");
+post.className="post";
+let name=document.createElement("p");
+name.textContent="👤 Gulmohammad Alizai";
+let video=document.createElement("video");
+video.src=v.url;
+video.controls=true;
+video.playsInline=true;
+let actions=document.createElement("div");
+actions.className="actions";
+let button=document.createElement("button");
+button.textContent=t.like+" "+v.likes;
+button.onclick=()=>likeVideo(i);
+actions.appendChild(button);
+post.append(name,video,actions);
+feed.appendChild(post);
+});
+}
+render();
+</script>
+</body>
+</html>
